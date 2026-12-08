@@ -5,7 +5,7 @@ import "../css/style.css";
 import "../css/responsive.css";
 
 function Navbar() {
-  const { activeProfileGender, logoutSession } = useContext(AuthContext);
+  const { user, activeProfileGender, logoutSession } = useContext(AuthContext);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -74,6 +74,14 @@ function Navbar() {
           </div>
 
           <div className="navbar__actions">
+            {user?.name && (
+              <span
+                className="badge badge--muted"
+                style={{ fontWeight: 500, whiteSpace: "nowrap" }}
+              >
+                👤 {user.name}
+              </span>
+            )}
             <button
               type="button"
               className="btn btn--ghost btn--sm"
@@ -146,6 +154,14 @@ function Navbar() {
           >
             🌸 Cycle
           </NavLink>
+        )}
+        {user?.name && (
+          <div
+            className="text-sm text-muted"
+            style={{ padding: "var(--space-2) var(--space-3)", fontWeight: 500 }}
+          >
+            👤 {user.name}
+          </div>
         )}
         <button
           type="button"
