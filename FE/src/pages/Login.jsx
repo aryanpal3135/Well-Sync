@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import api from "../api/api";
 import AuthContext from "../context/AuthContext";
 import "../css/style.css";
@@ -9,8 +9,10 @@ import "../css/responsive.css";
 function Login() {
   const { token, loginSession, selectActiveProfile } = useContext(AuthContext);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
-  const [email, setEmail] = useState("");
+  const registeredSuccess = searchParams.get("registered") === "true";
+  const [email, setEmail] = useState(searchParams.get("email") || "");
   const [password, setPassword] = useState("");
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
@@ -128,6 +130,15 @@ function Login() {
             <h1>Welcome back</h1>
             <p>Log in to access your personalized wellness plan.</p>
           </div>
+
+          {registeredSuccess && (
+            <div className="alert alert--success mb-4">
+              <span className="alert__icon">✓</span>
+              <div className="alert__body">
+                Account created successfully! Please log in to continue.
+              </div>
+            </div>
+          )}
 
           {apiError && (
             <div className="alert alert--danger mb-4">

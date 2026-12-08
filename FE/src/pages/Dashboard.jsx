@@ -31,6 +31,7 @@ function Dashboard() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [profilesList, setProfilesList] = useState([]);
   const [activeProfile, setActiveProfile] = useState(null);
   const [logs, setLogs] = useState([]);
   const [plan, setPlan] = useState(null);
@@ -44,6 +45,7 @@ function Dashboard() {
         const headers = { Authorization: `Bearer ${token}` };
         const profilesRes = await api.get("/profiles", { headers });
         const profiles = profilesRes.data?.data || [];
+        setProfilesList(profiles);
 
         if (profiles.length === 0) {
           setActiveProfile(null);
@@ -94,8 +96,18 @@ function Dashboard() {
   const today = new Date().toISOString().split("T")[0];
   const todayLogs = logs.filter((l) => l.date === today);
   const todayWater = todayLogs.reduce((s, l) => s + (l.waterIntake || 0), 0);
+  const todaySleepEntries = todayLogs.filter((l) => (l.sleepHours || 0) > 0);
   const todaySleep =
-    todayLogs.length > 0 ? todayLogs[todayLogs.length - 1].sleepHours || 0 : 0;
+    todaySleepEntries.length > 0
+      ? todaySleepEntries[todaySleepEntries.length - 1].sleepHours
+      : 0;
+
+  function handleProfileSwitch(event) {
+    const chosen = profilesList.find((p) => p._id === event.target.value);
+    if (chosen) {
+      selectActiveProfile(chosen);
+    }
+  }
 
   const wellnessScore = activeProfile
     ? calculateWellnessScoreFromBackendLogs(activeProfile, logs)
@@ -164,6 +176,22 @@ function Dashboard() {
                   </div>
                 </div>
                 <div className="dashboard-header__actions">
+                  {profilesList.length > 1 && (
+                    <select
+                      className="form-select"
+                      style={{ width: "auto", minWidth: "150px" }}
+                      value={activeProfile._id}
+                      onChange={handleProfileSwitch}
+                      aria-label="Switch active profile"
+                    >
+                      {profilesList.map((p) => (
+                        <option key={p._id} value={p._id}>
+                          {p.gender === "men" ? "👨" : p.gender === "women" ? "👩" : "👶"}{" "}
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                   <Link to="/recommendations" className="btn btn--primary btn--sm">
                     💡 View Full Plan
                   </Link>
@@ -305,7 +333,7 @@ function Dashboard() {
                           </div>
                         )}
                         <Link
-                          to="/recommendations"
+                          to="/recommendations#diet"
                           className="btn btn--outline-primary btn--sm mt-2"
                         >
                           Full Diet Plan →
@@ -332,7 +360,7 @@ function Dashboard() {
                           </p>
                         )}
                         <Link
-                          to="/recommendations"
+                          to="/recommendations#exercise"
                           className="btn btn--outline-primary btn--sm mt-2"
                         >
                           Full Exercise Plan →
@@ -358,7 +386,7 @@ function Dashboard() {
                           </p>
                         )}
                         <Link
-                          to="/recommendations"
+                          to="/recommendations#yoga"
                           className="btn btn--outline-primary btn--sm mt-2"
                         >
                           Full Yoga Plan →

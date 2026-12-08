@@ -274,11 +274,22 @@ export function calculateWellnessScoreFromBackendLogs(profile, backendLogs) {
   const todayLogs = (backendLogs || []).filter((l) => l.date === today);
   const weekLogs = (backendLogs || []).filter((l) => new Date(l.date) >= weekAgo);
 
-  const todayCaloriesLogged = todayLogs.reduce((s, l) => s + (l.caloriesBurned || 0), 0);
-  const nutritionScore = Math.min(100, todayCaloriesLogged > 0 ? 75 : 0);
+  const mealEntriesToday = todayLogs.filter(
+    (l) => l.activityType === "meal" || (l.caloriesBurned || 0) > 0
+  );
+  const mealCountToday = mealEntriesToday.reduce(
+    (s, l) => s + (l.activityType === "meal" ? Number(l.activityValue || 1) : 3),
+    0
+  );
+  const nutritionScore = Math.min(100, (mealCountToday / 4) * 100);
 
-  const exerciseDays = weekLogs.filter((l) => (l.workoutMinutes || 0) > 0).length;
-  const exerciseScore = Math.min(100, (exerciseDays / 4) * 100);
+  const exerciseLogs = weekLogs.filter(
+    (l) =>
+      l.activityType === "exercise" ||
+      (!l.activityType && (l.workoutMinutes || 0) > 0) ||
+      (l.activityType === "daily" && (l.workoutMinutes || 0) > 0)
+  );
+  const exerciseScore = Math.min(100, (exerciseLogs.length / 4) * 100);
 
   const hydrationTarget = calculateHydration(profile).ml;
   const todayWater = todayLogs.reduce((s, l) => s + (l.waterIntake || 0), 0);
@@ -292,8 +303,10 @@ export function calculateWellnessScoreFromBackendLogs(profile, backendLogs) {
       : 0;
   const sleepScore = Math.min(100, (avgSleep / sleepTarget) * 100);
 
-  const moodDays = weekLogs.filter((l) => l.mood === "great" || l.mood === "good").length;
-  const mindfulnessScore = Math.min(100, (moodDays / 3) * 100);
+  const yogaLogs = weekLogs.filter(
+    (l) => l.activityType === "yoga" || l.mood === "great" || l.mood === "good"
+  );
+  const mindfulnessScore = Math.min(100, (yogaLogs.length / 3) * 100);
 
   const total = Math.round(
     nutritionScore * 0.25 +

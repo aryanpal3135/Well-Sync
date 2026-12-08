@@ -49,6 +49,21 @@ const healthLogSchema = new mongoose.Schema(
       enum: ['great', 'good', 'neutral', 'low'],
       default: 'good',
     },
+    activityType: {
+      type: String,
+      enum: ['water', 'sleep', 'exercise', 'meal', 'yoga', 'daily'],
+      default: 'daily',
+    },
+    activityValue: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    activityUnit: {
+      type: String,
+      default: '',
+      trim: true,
+    },
     notes: {
       type: String,
       default: '',

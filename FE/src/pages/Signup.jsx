@@ -63,7 +63,8 @@ function Signup() {
         password,
       });
 
-      navigate("/login");
+      const emailParam = encodeURIComponent(email.trim());
+      navigate(`/login?registered=true&email=${emailParam}`);
     } catch (err) {
       const msg =
         err.response?.data?.message ||

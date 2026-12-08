@@ -1,71 +1,147 @@
 import { useState } from "react";
 
+const ACTIVITY_META = {
+  water: {
+    label: "Water intake",
+    unit: "ml",
+    max: 10000,
+    hint: "Maximum 10,000 ml (10 litres) per day.",
+  },
+  sleep: {
+    label: "Sleep duration",
+    unit: "hours",
+    max: 16,
+    hint: "Maximum 16 hours — please enter a realistic sleep duration.",
+  },
+  exercise: {
+    label: "Exercise session",
+    unit: "minutes",
+    max: 300,
+    hint: "Maximum 300 minutes (5 hours) per session.",
+  },
+  meal: {
+    label: "Meal count",
+    unit: "meals",
+    max: 10,
+    hint: "Maximum 10 meals — please enter a realistic value.",
+  },
+  yoga: {
+    label: "Yoga session",
+    unit: "minutes",
+    max: 180,
+    hint: "Maximum 180 minutes (3 hours) per session.",
+  },
+};
+
 function LogForm({ onSubmitLog, submitting }) {
   const todayStr = new Date().toISOString().split("T")[0];
 
+  const [activityType, setActivityType] = useState("");
+  const [value, setValue] = useState("");
   const [date, setDate] = useState(todayStr);
-  const [waterIntake, setWaterIntake] = useState("");
-  const [sleepHours, setSleepHours] = useState("");
-  const [workoutMinutes, setWorkoutMinutes] = useState("");
-  const [caloriesBurned, setCaloriesBurned] = useState("");
-  const [mood, setMood] = useState("good");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
+
+  const currentUnit = ACTIVITY_META[activityType]?.unit || "unit";
 
   function handleSubmit(event) {
     event.preventDefault();
 
-    const water = waterIntake === "" ? 0 : Number(waterIntake);
-    const sleep = sleepHours === "" ? 0 : Number(sleepHours);
-    const workout = workoutMinutes === "" ? 0 : Number(workoutMinutes);
-    const calories = caloriesBurned === "" ? 0 : Number(caloriesBurned);
-
+    const numVal = parseFloat(value);
+    if (!activityType) {
+      setError("Please select an activity type.");
+      return;
+    }
+    if (isNaN(numVal) || numVal <= 0) {
+      setError("Please enter a valid positive value.");
+      return;
+    }
     if (!date) {
       setError("Please select a date.");
       return;
     }
-    if (water <= 0 && sleep <= 0 && workout <= 0 && calories <= 0) {
-      setError("Please enter at least one positive wellness metric.");
-      return;
-    }
-    if (water < 0 || water > 10000) {
-      setError("Water intake must be between 0 and 10,000 ml.");
-      return;
-    }
-    if (sleep < 0 || sleep > 24) {
-      setError("Sleep hours must be between 0 and 24.");
-      return;
-    }
-    if (workout < 0 || workout > 300) {
-      setError("Workout minutes must be between 0 and 300.");
+
+    const limit = ACTIVITY_META[activityType];
+    if (limit && numVal > limit.max) {
+      setError(`${limit.label} value seems unrealistic. ${limit.hint}`);
       return;
     }
 
     setError("");
-    onSubmitLog({
-      date,
-      waterIntake: water,
-      sleepHours: sleep,
-      workoutMinutes: workout,
-      caloriesBurned: calories,
-      mood,
-      notes: notes.trim(),
-    });
 
-    setWaterIntake("");
-    setSleepHours("");
-    setWorkoutMinutes("");
-    setCaloriesBurned("");
+    const payload = {
+      date,
+      activityType,
+      activityValue: numVal,
+      activityUnit: limit.unit,
+      waterIntake: activityType === "water" ? numVal : 0,
+      sleepHours: activityType === "sleep" ? numVal : 0,
+      workoutMinutes:
+        activityType === "exercise" || activityType === "yoga" ? numVal : 0,
+      caloriesBurned: activityType === "meal" ? numVal : 0,
+      notes: notes.trim(),
+    };
+
+    onSubmitLog(payload);
+    setActivityType("");
+    setValue("");
     setNotes("");
   }
 
   return (
     <div className="log-form-card mb-6">
       <h2 className="section-title" style={{ marginBottom: "var(--space-4)" }}>
-        ✏️ Log Daily Activity
+        ✏️ Log an Activity
       </h2>
-      <form onSubmit={handleSubmit}>
-        <div className="grid grid-2 gap-4">
+      <form onSubmit={handleSubmit} noValidate>
+        <div className="grid grid-3 gap-4">
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label className="form-label" htmlFor="log-type">
+              Activity Type <span className="required">*</span>
+            </label>
+            <select
+              className="form-select"
+              id="log-type"
+              value={activityType}
+              onChange={(e) => setActivityType(e.target.value)}
+            >
+              <option value="">Select activity…</option>
+              <option value="water">💧 Water Intake</option>
+              <option value="sleep">😴 Sleep</option>
+              <option value="exercise">🏋️ Exercise Session</option>
+              <option value="meal">🍎 Meal Followed</option>
+              <option value="yoga">🧘 Yoga / Mindfulness</option>
+            </select>
+          </div>
+
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label className="form-label" htmlFor="log-value">
+              Value <span className="required">*</span>
+            </label>
+            <div className="flex gap-2">
+              <input
+                className="form-input"
+                type="number"
+                step="any"
+                id="log-value"
+                placeholder="Enter amount"
+                style={{ flex: 1 }}
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+              />
+              <span
+                className="badge badge--muted"
+                style={{
+                  alignSelf: "center",
+                  whiteSpace: "nowrap",
+                  padding: "var(--space-3)",
+                }}
+              >
+                {currentUnit}
+              </span>
+            </div>
+          </div>
+
           <div className="form-group" style={{ marginBottom: 0 }}>
             <label className="form-label" htmlFor="log-date">
               Date <span className="required">*</span>
@@ -78,90 +154,16 @@ function LogForm({ onSubmitLog, submitting }) {
               onChange={(e) => setDate(e.target.value)}
             />
           </div>
-
-          <div className="form-group" style={{ marginBottom: 0 }}>
-            <label className="form-label" htmlFor="log-mood">
-              Mood
-            </label>
-            <select
-              className="form-select"
-              id="log-mood"
-              value={mood}
-              onChange={(e) => setMood(e.target.value)}
-            >
-              <option value="great">😊 Great</option>
-              <option value="good">🙂 Good</option>
-              <option value="neutral">😐 Neutral</option>
-              <option value="low">😔 Low</option>
-            </select>
-          </div>
-
-          <div className="form-group" style={{ marginBottom: 0 }}>
-            <label className="form-label" htmlFor="log-water">
-              Water Intake (ml)
-            </label>
-            <input
-              className="form-input"
-              type="number"
-              id="log-water"
-              placeholder="e.g., 2000"
-              value={waterIntake}
-              onChange={(e) => setWaterIntake(e.target.value)}
-            />
-          </div>
-
-          <div className="form-group" style={{ marginBottom: 0 }}>
-            <label className="form-label" htmlFor="log-sleep">
-              Sleep Duration (hours)
-            </label>
-            <input
-              className="form-input"
-              type="number"
-              step="0.5"
-              id="log-sleep"
-              placeholder="e.g., 7.5"
-              value={sleepHours}
-              onChange={(e) => setSleepHours(e.target.value)}
-            />
-          </div>
-
-          <div className="form-group" style={{ marginBottom: 0 }}>
-            <label className="form-label" htmlFor="log-workout">
-              Workout / Yoga (minutes)
-            </label>
-            <input
-              className="form-input"
-              type="number"
-              id="log-workout"
-              placeholder="e.g., 45"
-              value={workoutMinutes}
-              onChange={(e) => setWorkoutMinutes(e.target.value)}
-            />
-          </div>
-
-          <div className="form-group" style={{ marginBottom: 0 }}>
-            <label className="form-label" htmlFor="log-calories">
-              Calories Burned (kcal)
-            </label>
-            <input
-              className="form-input"
-              type="number"
-              id="log-calories"
-              placeholder="e.g., 350"
-              value={caloriesBurned}
-              onChange={(e) => setCaloriesBurned(e.target.value)}
-            />
-          </div>
         </div>
 
         <div className="form-group mt-4" style={{ marginBottom: 0 }}>
-          <label className="form-label" htmlFor="log-notes">
+          <label className="form-label" htmlFor="log-note">
             Note (optional)
           </label>
           <input
             className="form-input"
             type="text"
-            id="log-notes"
+            id="log-note"
             placeholder="e.g., Morning run, slept well…"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
@@ -169,7 +171,13 @@ function LogForm({ onSubmitLog, submitting }) {
         </div>
 
         {error && (
-          <p style={{ color: "var(--color-danger)", fontSize: "var(--text-sm)", marginTop: "var(--space-3)" }}>
+          <p
+            style={{
+              color: "var(--color-danger)",
+              fontSize: "var(--text-sm)",
+              marginTop: "var(--space-3)",
+            }}
+          >
             ⚠ {error}
           </p>
         )}

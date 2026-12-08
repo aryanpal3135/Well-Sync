@@ -505,6 +505,47 @@ function Menstrual() {
                           )
                         )}
                       </div>
+
+                      <div className="cycle-legend">
+                        <div className="cycle-legend__item">
+                          <div
+                            className="cycle-legend__dot"
+                            style={{ background: "hsl(0,72%,55%)" }}
+                          ></div>
+                          Period (est.)
+                        </div>
+                        <div className="cycle-legend__item">
+                          <div
+                            className="cycle-legend__dot"
+                            style={{ background: "hsl(280,65%,60%)" }}
+                          ></div>
+                          Predicted Next Period
+                        </div>
+                        <div className="cycle-legend__item">
+                          <div
+                            className="cycle-legend__dot"
+                            style={{ background: "hsl(38,92%,50%)" }}
+                          ></div>
+                          Ovulation Peak (est.)
+                        </div>
+                        <div className="cycle-legend__item">
+                          <div
+                            className="cycle-legend__dot"
+                            style={{ background: "hsl(152,58%,40%)" }}
+                          ></div>
+                          Fertile Window (est.)
+                        </div>
+                        <div className="cycle-legend__item">
+                          <div
+                            className="cycle-legend__dot"
+                            style={{
+                              background: "var(--color-primary)",
+                              boxShadow: "0 0 0 2px var(--color-primary-light)",
+                            }}
+                          ></div>
+                          Today
+                        </div>
+                      </div>
                     </div>
 
                     <div
@@ -742,6 +783,18 @@ function Menstrual() {
                       </div>
                     ))
                   )}
+                </div>
+
+                <div className="alert alert--warning mt-6">
+                  <span className="alert__icon">⚕️</span>
+                  <div className="alert__body">
+                    <div className="alert__title">Medical Disclaimer</div>
+                    WellSync's cycle tracking provides general wellness
+                    suggestions based on typical cycle patterns. It does not
+                    diagnose PCOS, endometriosis, or any medical condition. For
+                    any medical concerns, please consult a qualified
+                    gynecologist or healthcare professional.
+                  </div>
                 </div>
               </>
             )}

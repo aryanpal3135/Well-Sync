@@ -16,6 +16,32 @@ import "../css/dashboard.css";
 import "../css/responsive.css";
 import "../css/react-extras.css";
 
+const ACTIVITY_ICONS = {
+  water: "💧",
+  sleep: "😴",
+  exercise: "🏋️",
+  meal: "🍎",
+  yoga: "🧘",
+  daily: "📋",
+};
+
+function formatLogSummary(log) {
+  if (log.activityType && log.activityType !== "daily") {
+    const label =
+      log.activityType.charAt(0).toUpperCase() + log.activityType.slice(1);
+    return {
+      icon: ACTIVITY_ICONS[log.activityType] || "📋",
+      title: label,
+      amount: `${log.activityValue} ${log.activityUnit || ""}`.trim(),
+    };
+  }
+  return {
+    icon: "📋",
+    title: "Daily Health Log",
+    amount: `💧 ${log.waterIntake}ml · 😴 ${log.sleepHours}h · 🏋️ ${log.workoutMinutes}m`,
+  };
+}
+
 function Progress() {
   const { token, activeProfileId, selectActiveProfile } =
     useContext(AuthContext);
@@ -24,7 +50,6 @@ function Progress() {
   const [error, setError] = useState("");
   const [activeProfile, setActiveProfile] = useState(null);
   const [logs, setLogs] = useState([]);
-  const [stats, setStats] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
@@ -40,7 +65,6 @@ function Progress() {
       if (profiles.length === 0) {
         setActiveProfile(null);
         setLogs([]);
-        setStats(null);
         return;
       }
 
@@ -52,13 +76,10 @@ function Progress() {
       setActiveProfile(chosen);
       selectActiveProfile(chosen);
 
-      const [logsRes, statsRes] = await Promise.all([
-        api.get(`/logs?profileId=${chosen._id}`, { headers }),
-        api.get(`/logs/stats?profileId=${chosen._id}&days=7`, { headers }),
-      ]);
-
+      const logsRes = await api.get(`/logs?profileId=${chosen._id}`, {
+        headers,
+      });
       setLogs(logsRes.data?.data || []);
-      setStats(statsRes.data?.data || null);
     } catch (err) {
       setError(err.response?.data?.message || "Failed to load progress logs.");
     } finally {
@@ -89,7 +110,7 @@ function Progress() {
         { headers }
       );
 
-      setStatusMessage("Activity logged successfully!");
+      setStatusMessage("Activity logged and saved to MongoDB!");
       await fetchProgressData();
     } catch (err) {
       setError(err.response?.data?.message || "Failed to save log entry.");
@@ -110,6 +131,27 @@ function Progress() {
       setError(err.response?.data?.message || "Failed to delete log entry.");
     }
   }
+
+  const weekAgo = new Date();
+  weekAgo.setDate(weekAgo.getDate() - 7);
+  const weekLogs = logs.filter((l) => new Date(l.date) >= weekAgo);
+
+  const totalWater7d = weekLogs.reduce((s, l) => s + (l.waterIntake || 0), 0);
+  const exerciseSessions = weekLogs.filter(
+    (l) =>
+      l.activityType === "exercise" ||
+      (!l.activityType && (l.workoutMinutes || 0) > 0) ||
+      (l.activityType === "daily" && (l.workoutMinutes || 0) > 0)
+  ).length;
+  const sleepEntries7d = weekLogs.filter((l) => (l.sleepHours || 0) > 0);
+  const avgSleep =
+    sleepEntries7d.length > 0
+      ? (
+          sleepEntries7d.reduce((s, l) => s + l.sleepHours, 0) /
+          sleepEntries7d.length
+        ).toFixed(1)
+      : "—";
+  const yogaSessions = weekLogs.filter((l) => l.activityType === "yoga").length;
 
   const hydrationTarget = activeProfile
     ? calculateHydration(activeProfile).ml
@@ -188,7 +230,7 @@ function Progress() {
                     💧
                   </div>
                   <div className="stat-card__value">
-                    {((stats?.totals?.water || 0) / 1000).toFixed(1)}L
+                    {(totalWater7d / 1000).toFixed(1)}L
                   </div>
                   <div className="stat-card__label">Total Water (7 days)</div>
                 </div>
@@ -199,10 +241,8 @@ function Progress() {
                   >
                     🏋️
                   </div>
-                  <div className="stat-card__value">
-                    {stats?.totals?.workout || 0}m
-                  </div>
-                  <div className="stat-card__label">Total Workout (7 days)</div>
+                  <div className="stat-card__value">{exerciseSessions}</div>
+                  <div className="stat-card__label">Exercise Sessions</div>
                 </div>
                 <div className="stat-card animate-fadeIn">
                   <div
@@ -211,28 +251,25 @@ function Progress() {
                   >
                     😴
                   </div>
-                  <div className="stat-card__value">
-                    {stats?.averages?.avgSleep || "—"}h
-                  </div>
-                  <div className="stat-card__label">Avg Sleep / Night</div>
+                  <div className="stat-card__value">{avgSleep}h</div>
+                  <div className="stat-card__label">Avg Sleep/Night</div>
                 </div>
                 <div className="stat-card animate-fadeIn">
                   <div
                     className="stat-card__icon"
                     style={{ background: "var(--color-accent-child-light)" }}
                   >
-                    🔥
+                    🧘
                   </div>
-                  <div className="stat-card__value">
-                    {stats?.totals?.calories || 0}
-                  </div>
-                  <div className="stat-card__label">Calories Burned (7 days)</div>
+                  <div className="stat-card__value">{yogaSessions}</div>
+                  <div className="stat-card__label">Yoga Sessions</div>
                 </div>
               </div>
 
               <div className="section-title">📉 7-Day Activity Charts</div>
               <ProgressBars
                 logs={logs}
+                profile={activeProfile}
                 hydrationTarget={hydrationTarget}
                 sleepTarget={sleepTarget}
               />
@@ -248,33 +285,35 @@ function Progress() {
                   </p>
                 ) : (
                   <div className="log-table">
-                    {logs.slice(0, 15).map((log) => (
-                      <div key={log._id} className="log-row">
-                        <span className="log-row__icon">📋</span>
-                        <div style={{ flex: 1 }}>
-                          <div className="log-row__label">
-                            {log.date} · Mood: {log.mood}
+                    {logs.map((log) => {
+                      const info = formatLogSummary(log);
+                      return (
+                        <div key={log._id} className="log-row">
+                          <span className="log-row__icon">{info.icon}</span>
+                          <div style={{ flex: 1 }}>
+                            <div className="log-row__label">{info.title}</div>
+                            <div
+                              style={{
+                                fontSize: "var(--text-xs)",
+                                color: "var(--color-text-muted)",
+                              }}
+                            >
+                              {log.date}
+                              {log.notes ? ` · ${log.notes}` : ""}
+                            </div>
                           </div>
-                          <div
-                            style={{
-                              fontSize: "var(--text-xs)",
-                              color: "var(--color-text-muted)",
-                            }}
+                          <div className="font-mono text-sm">{info.amount}</div>
+                          <button
+                            type="button"
+                            className="btn btn--ghost btn--sm"
+                            aria-label="Delete log"
+                            onClick={() => handleDeleteLog(log._id)}
                           >
-                            💧 {log.waterIntake} ml · 😴 {log.sleepHours}h · 🏋️{" "}
-                            {log.workoutMinutes} min · 🔥 {log.caloriesBurned} kcal
-                            {log.notes ? ` · ${log.notes}` : ""}
-                          </div>
+                            ✕
+                          </button>
                         </div>
-                        <button
-                          type="button"
-                          className="btn btn--ghost btn--sm"
-                          onClick={() => handleDeleteLog(log._id)}
-                        >
-                          ✕
-                        </button>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -330,6 +369,14 @@ function Progress() {
                     })()}
                   </div>
                 )}
+
+              <div className="alert alert--info mt-6">
+                <span className="alert__icon">⚕️</span>
+                <div className="alert__body">
+                  Activity logs are synced with MongoDB. The Wellness Score is an
+                  educational tracking tool, not a medical measurement.
+                </div>
+              </div>
             </>
           )}
         </div>

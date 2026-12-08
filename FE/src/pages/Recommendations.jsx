@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import axios from "axios";
 import api from "../api/api";
 import AuthContext from "../context/AuthContext";
@@ -19,12 +19,20 @@ import "../css/react-extras.css";
 function Recommendations() {
   const { token, activeProfileId, selectActiveProfile } =
     useContext(AuthContext);
+  const location = useLocation();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeProfile, setActiveProfile] = useState(null);
   const [plan, setPlan] = useState(null);
   const [activeTab, setActiveTab] = useState("diet");
+
+  useEffect(() => {
+    const hashTab = location.hash.replace("#", "");
+    if (hashTab) {
+      setActiveTab(hashTab);
+    }
+  }, [location.hash]);
 
   useEffect(() => {
     async function loadRecommendations() {
@@ -326,6 +334,15 @@ function Recommendations() {
                       ))}
                     </div>
                   )}
+                  <div className="alert alert--info mt-4">
+                    <span className="alert__icon">🧘</span>
+                    <div className="alert__body">
+                      Always listen to your body. Never force a stretch. If you
+                      experience pain, stop immediately. These are general
+                      suggestions — consider professional yoga instruction for
+                      learning new poses.
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -357,6 +374,66 @@ function Recommendations() {
                       {plan.hydration.glasses} glasses (250ml each)
                     </div>
                   </div>
+
+                  <div className="grid grid-2 gap-4">
+                    <div className="card">
+                      <div className="card__title mb-3">
+                        💡 How to reach your target
+                      </div>
+                      <ul
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "var(--space-2)",
+                        }}
+                      >
+                        <li className="text-sm">
+                          🌅 Start your day with 1–2 glasses of water
+                        </li>
+                        <li className="text-sm">
+                          🍵 Herbal teas and coconut water count!
+                        </li>
+                        <li className="text-sm">
+                          🥗 Many fruits & vegetables contribute to hydration
+                        </li>
+                        <li className="text-sm">
+                          💪 Drink extra during and after exercise
+                        </li>
+                        <li className="text-sm">
+                          ☀️ Increase intake in hot weather
+                        </li>
+                        <li className="text-sm">
+                          🎯 Track your daily intake on the Progress page
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div className="card">
+                      <div className="card__title mb-3">
+                        📊 Hydration breakdown
+                      </div>
+                      <div
+                        className="stat-card__value"
+                        style={{ fontSize: "var(--text-xl)" }}
+                      >
+                        {Math.round(plan.hydration.ml / 8)} ml
+                      </div>
+                      <div className="text-muted text-sm mt-1">
+                        Per glass (8 glasses/day goal)
+                      </div>
+                      <div className="divider"></div>
+                      <div className="text-sm">
+                        <strong>Formula used:</strong>{" "}
+                        {activeProfile.gender === "child"
+                          ? "40"
+                          : activeProfile.gender === "men"
+                          ? "35"
+                          : "31"}
+                        ml × {activeProfile.weight}kg body weight + activity
+                        adjustment
+                      </div>
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -378,7 +455,8 @@ function Recommendations() {
                         Recommended Sleep Duration
                       </div>
                       <div className="text-xs text-muted mt-2">
-                        Based on age {activeProfile.age}
+                        Based on age {activeProfile.age} · National Sleep
+                        Foundation guidelines
                       </div>
                     </div>
                     <div className="card">
@@ -404,7 +482,21 @@ function Recommendations() {
                         <li className="text-sm">
                           ☕ Avoid caffeine after 2 PM
                         </li>
+                        <li className="text-sm">
+                          🧘 Wind down with breathing exercises or stretching
+                        </li>
+                        <li className="text-sm">
+                          📱 Use the WellSync progress tracker to log your sleep
+                        </li>
                       </ul>
+                    </div>
+                  </div>
+                  <div className="alert alert--info">
+                    <span className="alert__icon">ℹ️</span>
+                    <div className="alert__body">
+                      Sleep quality is as important as duration. If you
+                      experience persistent sleep issues, please consult a
+                      qualified healthcare professional.
                     </div>
                   </div>
                 </div>
@@ -489,6 +581,27 @@ function Recommendations() {
                                 </span>
                               ))}
                             </div>
+                          </div>
+                        </div>
+                        {activeProfile.cycleData?.symptoms?.length > 0 && (
+                          <div className="card mb-4">
+                            <div className="card__title mb-2">
+                              📝 Your Logged Symptoms
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              {activeProfile.cycleData.symptoms.map((s) => (
+                                <span key={s} className="badge badge--women">
+                                  {s.replace(/_/g, " ")}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        <div className="alert alert--info mb-4">
+                          <span className="alert__icon">⚕️</span>
+                          <div className="alert__body">
+                            These are general wellness suggestions based on
+                            typical cycle phases. Individual experiences vary.
                           </div>
                         </div>
                         <Link to="/menstrual" className="btn btn--primary">

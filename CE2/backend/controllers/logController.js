@@ -53,6 +53,9 @@ const createLog = async (req, res, next) => {
       workoutMinutes,
       caloriesBurned,
       mood,
+      activityType,
+      activityValue,
+      activityUnit,
       notes,
     } = req.body;
 
@@ -65,18 +68,45 @@ const createLog = async (req, res, next) => {
 
     const logDate = date || new Date().toISOString().split('T')[0];
 
-    // Check if a log already exists for this profile on this date; update if exists, or create new
+    // If logging an individual activity entry (from React FE), create a new document so past logs are preserved
+    if (activityType && activityType !== 'daily') {
+      const entry = await HealthLog.create({
+        userId: req.user._id,
+        profileId,
+        date: logDate,
+        activityType,
+        activityValue: Number(activityValue) || 0,
+        activityUnit: activityUnit || '',
+        waterIntake: Number(waterIntake) || 0,
+        sleepHours: Number(sleepHours) || 0,
+        workoutMinutes: Number(workoutMinutes) || 0,
+        caloriesBurned: Number(caloriesBurned) || 0,
+        mood: mood || 'good',
+        notes: notes || '',
+      });
+
+      const populated = await HealthLog.findById(entry._id).populate('profileId', 'name gender relation isPrimary');
+
+      return res.status(201).json({
+        success: true,
+        message: 'Activity log recorded successfully',
+        data: populated || entry,
+      });
+    }
+
+    // Legacy / daily summary mode: check if a daily summary log exists for this profile & date
     let log = await HealthLog.findOne({
       userId: req.user._id,
       profileId,
       date: logDate,
+      activityType: { $in: ['daily', null, undefined] },
     });
 
     if (log) {
-      if (waterIntake !== undefined) log.waterIntake = Number(waterIntake);
-      if (sleepHours !== undefined) log.sleepHours = Number(sleepHours);
-      if (workoutMinutes !== undefined) log.workoutMinutes = Number(workoutMinutes);
-      if (caloriesBurned !== undefined) log.caloriesBurned = Number(caloriesBurned);
+      if (waterIntake !== undefined && waterIntake !== null) log.waterIntake = Number(waterIntake);
+      if (sleepHours !== undefined && sleepHours !== null) log.sleepHours = Number(sleepHours);
+      if (workoutMinutes !== undefined && workoutMinutes !== null) log.workoutMinutes = Number(workoutMinutes);
+      if (caloriesBurned !== undefined && caloriesBurned !== null) log.caloriesBurned = Number(caloriesBurned);
       if (mood) log.mood = mood;
       if (notes !== undefined) log.notes = notes;
       await log.save();
@@ -94,6 +124,7 @@ const createLog = async (req, res, next) => {
       userId: req.user._id,
       profileId,
       date: logDate,
+      activityType: 'daily',
       waterIntake: Number(waterIntake) || 0,
       sleepHours: Number(sleepHours) || 0,
       workoutMinutes: Number(workoutMinutes) || 0,
@@ -134,7 +165,8 @@ const getLogStats = async (req, res, next) => {
 
     const logs = await HealthLog.find(query);
 
-    const totalDays = logs.length;
+    const distinctDays = new Set(logs.map((l) => l.date)).size;
+    const totalDays = distinctDays;
     const totals = logs.reduce(
       (acc, log) => {
         acc.water += log.waterIntake || 0;
@@ -146,9 +178,14 @@ const getLogStats = async (req, res, next) => {
       { water: 0, sleep: 0, workout: 0, calories: 0 }
     );
 
+    const sleepEntries = logs.filter((l) => (l.sleepHours || 0) > 0);
+    const avgSleep = sleepEntries.length > 0
+      ? parseFloat((sleepEntries.reduce((s, l) => s + l.sleepHours, 0) / sleepEntries.length).toFixed(1))
+      : 0;
+
     const averages = totalDays > 0 ? {
       avgWater: parseFloat((totals.water / totalDays).toFixed(1)),
-      avgSleep: parseFloat((totals.sleep / totalDays).toFixed(1)),
+      avgSleep,
       avgWorkout: Math.round(totals.workout / totalDays),
       avgCalories: Math.round(totals.calories / totalDays),
     } : { avgWater: 0, avgSleep: 0, avgWorkout: 0, avgCalories: 0 };

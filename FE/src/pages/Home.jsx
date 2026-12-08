@@ -68,6 +68,30 @@ const STEPS = [
   },
 ];
 
+const TESTIMONIALS = [
+  {
+    id: "t1",
+    initial: "R",
+    name: "Rahul M.",
+    role: "Fitness Enthusiast",
+    text: '"The personalized meal plan actually takes into account that I\'m vegetarian AND trying to build strength. Previous apps just gave everyone the same plan."',
+  },
+  {
+    id: "t2",
+    initial: "P",
+    name: "Priya S.",
+    role: "Yoga Practitioner",
+    text: '"The menstrual wellness module is thoughtful and doesn\'t make any scary medical claims. It just gives helpful, kind suggestions for each phase."',
+  },
+  {
+    id: "t3",
+    initial: "A",
+    name: "Anita K.",
+    role: "Parent of Two",
+    text: '"Finally a family wellness app that treats children differently from adults. The child recommendations focus on healthy routines, not weight loss."',
+  },
+];
+
 function Home() {
   const { token } = useContext(AuthContext);
   const navigate = useNavigate();
@@ -239,6 +263,30 @@ function Home() {
                   <div className="step-content">
                     <h4>{step.title}</h4>
                     <p>{step.desc}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="testimonial-section">
+        <div className="container">
+          <div className="section-header">
+            <h2>Trusted by Wellness Seekers</h2>
+            <p>See how WellSync helps real people reach their wellness goals.</p>
+          </div>
+          <div className="grid grid-3">
+            {TESTIMONIALS.map((t) => (
+              <div key={t.id} className="testimonial-card">
+                <div className="testimonial-card__stars">★★★★★</div>
+                <p className="testimonial-card__text">{t.text}</p>
+                <div className="testimonial-card__author">
+                  <div className="testimonial-card__avatar">{t.initial}</div>
+                  <div>
+                    <div className="testimonial-card__name">{t.name}</div>
+                    <div className="testimonial-card__role">{t.role}</div>
                   </div>
                 </div>
               </div>
