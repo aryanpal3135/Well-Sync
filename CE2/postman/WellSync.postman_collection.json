@@ -1,0 +1,545 @@
+{
+  "info": {
+    "_postman_id": "wellsync-backend-collection-v1",
+    "name": "WellSync API Collection",
+    "description": "Comprehensive REST API test collection for WellSync (CE2 MVC Backend)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "TOKEN",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "profileId",
+      "value": "",
+      "type": "string",
+      "description": "Active profile ID — set automatically by 'Get All Profiles' or 'Create Profile'"
+    },
+    {
+      "key": "profile1Id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "profile2Id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "logId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cycleId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Health Check",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/health",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('TOKEN', jsonData.token);",
+                  "    pm.environment.set('TOKEN', jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo User\",\n  \"email\": \"user@example.com\",\n  \"password\": \"your_password_here\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/auth/register",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('TOKEN', jsonData.token);",
+                  "    pm.environment.set('TOKEN', jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"your_password_here\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/auth/login",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Current User (Me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": {
+              "raw": "{{BASE_URL}}/api/auth/me",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "Update User Account",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated User Name\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/auth/profile",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "auth", "profile"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Family Profiles",
+      "item": [
+        {
+          "name": "Create Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data._id) {",
+                  "    pm.collectionVariables.set('profileId', jsonData.data._id);",
+                  "    pm.environment.set('profileId', jsonData.data._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sample Profile\",\n  \"relation\": \"self\",\n  \"age\": 21,\n  \"gender\": \"men\",\n  \"height\": 175,\n  \"weight\": 68,\n  \"activityLevel\": \"moderately_active\",\n  \"goal\": \"general_wellness\",\n  \"dietaryPreference\": \"vegetarian\",\n  \"isPrimary\": true\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/profiles",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "profiles"]
+            }
+          }
+        },
+        {
+          "name": "Get All Profiles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (!jsonData.data || jsonData.data.length === 0) return;",
+                  "if (jsonData.data[0]) pm.collectionVariables.set('profile1Id', jsonData.data[0]._id);",
+                  "if (jsonData.data[1]) pm.collectionVariables.set('profile2Id', jsonData.data[1]._id);",
+                  "var primary = jsonData.data.find(function(p) { return p.isPrimary; }) || jsonData.data[0];",
+                  "pm.collectionVariables.set('profileId', primary._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": {
+              "raw": "{{BASE_URL}}/api/profiles",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "profiles"]
+            }
+          }
+        },
+        {
+          "name": "Get Profile By ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": {
+              "raw": "{{BASE_URL}}/api/profiles/{{profileId}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "profiles", "{{profileId}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"weight\": 70,\n  \"goal\": \"general_wellness\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/profiles/{{profileId}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "profiles", "{{profileId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Profile",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": {
+              "raw": "{{BASE_URL}}/api/profiles/{{profileId}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "profiles", "{{profileId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Health Logs",
+      "item": [
+        {
+          "name": "Log Daily Health Metrics",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data._id) {",
+                  "    pm.collectionVariables.set('logId', jsonData.data._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"profileId\": \"{{profileId}}\",\n  \"waterIntake\": 2000,\n  \"sleepHours\": 7.5,\n  \"workoutMinutes\": 45,\n  \"caloriesBurned\": 420,\n  \"mood\": \"great\",\n  \"notes\": \"Drank 2000 ml water and did 45 mins cardio.\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/logs",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "logs"]
+            }
+          }
+        },
+        {
+          "name": "Get Health Logs (active profile)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": {
+              "raw": "{{BASE_URL}}/api/logs?profileId={{profileId}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "logs"],
+              "query": [{ "key": "profileId", "value": "{{profileId}}" }]
+            }
+          }
+        },
+        {
+          "name": "Get Health Logs (all profiles)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": {
+              "raw": "{{BASE_URL}}/api/logs",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "logs"]
+            }
+          }
+        },
+        {
+          "name": "Get Health Log Stats (7 days)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": {
+              "raw": "{{BASE_URL}}/api/logs/stats?profileId={{profileId}}&days=7",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "logs", "stats"],
+              "query": [
+                { "key": "profileId", "value": "{{profileId}}" },
+                { "key": "days", "value": "7" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Health Log",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": {
+              "raw": "{{BASE_URL}}/api/logs/{{logId}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "logs", "{{logId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Menstrual Cycle",
+      "item": [
+        {
+          "name": "Create Cycle Log",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data._id) {",
+                  "    pm.collectionVariables.set('cycleId', jsonData.data._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"profileId\": \"{{profileId}}\",\n  \"startDate\": \"2026-10-01\",\n  \"cycleLength\": 28,\n  \"periodLength\": 5,\n  \"flow\": \"medium\",\n  \"symptoms\": [\"cramps\", \"fatigue\"],\n  \"notes\": \"Regular cycle tracking\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/cycle",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "cycle"]
+            }
+          }
+        },
+        {
+          "name": "Get Cycle Logs (active profile)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": {
+              "raw": "{{BASE_URL}}/api/cycle?profileId={{profileId}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "cycle"],
+              "query": [{ "key": "profileId", "value": "{{profileId}}" }]
+            }
+          }
+        },
+        {
+          "name": "Get Cycle Logs (all profiles)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": {
+              "raw": "{{BASE_URL}}/api/cycle",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "cycle"]
+            }
+          }
+        },
+        {
+          "name": "Update Cycle Log",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"flow\": \"light\",\n  \"notes\": \"Updated cycle entry\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/cycle/{{cycleId}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "cycle", "{{cycleId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Cycle Log",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": {
+              "raw": "{{BASE_URL}}/api/cycle/{{cycleId}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "cycle", "{{cycleId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Wellness Recommendations",
+      "item": [
+        {
+          "name": "Get Healthy Foods",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/recommendations/foods",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "recommendations", "foods"]
+            }
+          }
+        },
+        {
+          "name": "Get Exercises",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/recommendations/exercises",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "recommendations", "exercises"]
+            }
+          }
+        },
+        {
+          "name": "Get Yoga Routines",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/recommendations/yoga",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "recommendations", "yoga"]
+            }
+          }
+        },
+        {
+          "name": "Generate Algorithmic Wellness Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"age\": 21,\n  \"gender\": \"men\",\n  \"height\": 175,\n  \"weight\": 68,\n  \"activityLevel\": \"moderately_active\",\n  \"goal\": \"general_wellness\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/recommendations/plan",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "recommendations", "plan"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. File Upload",
+      "item": [
+        {
+          "name": "Upload Avatar Image",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/upload",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "upload"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

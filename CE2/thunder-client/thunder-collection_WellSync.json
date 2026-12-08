@@ -1,0 +1,290 @@
+{
+  "clientName": "Thunder Client",
+  "collectionName": "WellSync API Collection",
+  "collectionId": "wellsync-thunder-collection",
+  "dateExported": "2026-10-25",
+  "version": "1.2",
+  "folders": [
+    {
+      "containerId": "",
+      "sortNum": 10000,
+      "name": "01. Health Check",
+      "_id": "folder_health"
+    },
+    {
+      "containerId": "",
+      "sortNum": 20000,
+      "name": "02. Authentication",
+      "_id": "folder_auth"
+    },
+    {
+      "containerId": "",
+      "sortNum": 30000,
+      "name": "03. Family Profiles",
+      "_id": "folder_profiles"
+    },
+    {
+      "containerId": "",
+      "sortNum": 40000,
+      "name": "04. Health Logs",
+      "_id": "folder_logs"
+    },
+    {
+      "containerId": "",
+      "sortNum": 50000,
+      "name": "05. Menstrual Cycle",
+      "_id": "folder_cycle"
+    },
+    {
+      "containerId": "",
+      "sortNum": 60000,
+      "name": "06. Wellness Recommendations",
+      "_id": "folder_recommendations"
+    },
+    {
+      "containerId": "",
+      "sortNum": 70000,
+      "name": "07. File Upload",
+      "_id": "folder_upload"
+    }
+  ],
+  "requests": [
+    {
+      "containerId": "folder_health",
+      "sortNum": 10000,
+      "name": "Health Check",
+      "method": "GET",
+      "url": "{{BASE_URL}}/api/health"
+    },
+    {
+      "containerId": "folder_auth",
+      "sortNum": 20000,
+      "name": "Register User",
+      "method": "POST",
+      "url": "{{BASE_URL}}/api/auth/register",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Demo User\",\n  \"email\": \"user@example.com\",\n  \"password\": \"your_password_here\"\n}"
+      }
+    },
+    {
+      "containerId": "folder_auth",
+      "sortNum": 21000,
+      "name": "Login User",
+      "method": "POST",
+      "url": "{{BASE_URL}}/api/auth/login",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"your_password_here\"\n}"
+      }
+    },
+    {
+      "containerId": "folder_auth",
+      "sortNum": 22000,
+      "name": "Get Current User (Me)",
+      "method": "GET",
+      "url": "{{BASE_URL}}/api/auth/me",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{TOKEN}}" }]
+    },
+    {
+      "containerId": "folder_auth",
+      "sortNum": 23000,
+      "name": "Update User Profile",
+      "method": "PUT",
+      "url": "{{BASE_URL}}/api/auth/profile",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Authorization", "value": "Bearer {{TOKEN}}" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Updated User Name\"\n}"
+      }
+    },
+    {
+      "containerId": "folder_profiles",
+      "sortNum": 30000,
+      "name": "Get Profiles",
+      "method": "GET",
+      "url": "{{BASE_URL}}/api/profiles",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{TOKEN}}" }]
+    },
+    {
+      "containerId": "folder_profiles",
+      "sortNum": 31000,
+      "name": "Create Profile",
+      "method": "POST",
+      "url": "{{BASE_URL}}/api/profiles",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Authorization", "value": "Bearer {{TOKEN}}" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Sample Profile\",\n  \"relation\": \"self\",\n  \"age\": 21,\n  \"gender\": \"men\",\n  \"height\": 175,\n  \"weight\": 68,\n  \"activityLevel\": \"moderately_active\",\n  \"goal\": \"general_wellness\",\n  \"dietaryPreference\": \"vegetarian\",\n  \"isPrimary\": true\n}"
+      }
+    },
+    {
+      "containerId": "folder_profiles",
+      "sortNum": 32000,
+      "name": "Get Profile By ID",
+      "method": "GET",
+      "url": "{{BASE_URL}}/api/profiles/{{profileId}}",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{TOKEN}}" }]
+    },
+    {
+      "containerId": "folder_profiles",
+      "sortNum": 33000,
+      "name": "Update Profile",
+      "method": "PUT",
+      "url": "{{BASE_URL}}/api/profiles/{{profileId}}",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Authorization", "value": "Bearer {{TOKEN}}" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"weight\": 70,\n  \"goal\": \"general_wellness\"\n}"
+      }
+    },
+    {
+      "containerId": "folder_profiles",
+      "sortNum": 34000,
+      "name": "Delete Profile",
+      "method": "DELETE",
+      "url": "{{BASE_URL}}/api/profiles/{{profileId}}",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{TOKEN}}" }]
+    },
+    {
+      "containerId": "folder_logs",
+      "sortNum": 40000,
+      "name": "Get Health Logs",
+      "method": "GET",
+      "url": "{{BASE_URL}}/api/logs?profileId={{profileId}}",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{TOKEN}}" }]
+    },
+    {
+      "containerId": "folder_logs",
+      "sortNum": 41000,
+      "name": "Create Health Log",
+      "method": "POST",
+      "url": "{{BASE_URL}}/api/logs",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Authorization", "value": "Bearer {{TOKEN}}" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"profileId\": \"{{profileId}}\",\n  \"waterIntake\": 2000,\n  \"sleepHours\": 7.5,\n  \"workoutMinutes\": 45,\n  \"caloriesBurned\": 420,\n  \"mood\": \"great\",\n  \"notes\": \"Morning cardio and hydration\"\n}"
+      }
+    },
+    {
+      "containerId": "folder_logs",
+      "sortNum": 42000,
+      "name": "Get Health Log Stats",
+      "method": "GET",
+      "url": "{{BASE_URL}}/api/logs/stats?profileId={{profileId}}&days=7",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{TOKEN}}" }]
+    },
+    {
+      "containerId": "folder_logs",
+      "sortNum": 43000,
+      "name": "Delete Health Log",
+      "method": "DELETE",
+      "url": "{{BASE_URL}}/api/logs/{{logId}}",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{TOKEN}}" }]
+    },
+    {
+      "containerId": "folder_cycle",
+      "sortNum": 50000,
+      "name": "Get Cycle Logs",
+      "method": "GET",
+      "url": "{{BASE_URL}}/api/cycle?profileId={{profileId}}",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{TOKEN}}" }]
+    },
+    {
+      "containerId": "folder_cycle",
+      "sortNum": 51000,
+      "name": "Create Cycle Log",
+      "method": "POST",
+      "url": "{{BASE_URL}}/api/cycle",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Authorization", "value": "Bearer {{TOKEN}}" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"profileId\": \"{{profileId}}\",\n  \"startDate\": \"2026-10-01\",\n  \"cycleLength\": 28,\n  \"periodLength\": 5,\n  \"flow\": \"medium\",\n  \"symptoms\": [\"cramps\", \"fatigue\"],\n  \"notes\": \"Regular cycle tracking\"\n}"
+      }
+    },
+    {
+      "containerId": "folder_cycle",
+      "sortNum": 52000,
+      "name": "Update Cycle Log",
+      "method": "PUT",
+      "url": "{{BASE_URL}}/api/cycle/{{cycleId}}",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Authorization", "value": "Bearer {{TOKEN}}" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"flow\": \"light\",\n  \"notes\": \"Updated cycle entry\"\n}"
+      }
+    },
+    {
+      "containerId": "folder_cycle",
+      "sortNum": 53000,
+      "name": "Delete Cycle Log",
+      "method": "DELETE",
+      "url": "{{BASE_URL}}/api/cycle/{{cycleId}}",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{TOKEN}}" }]
+    },
+    {
+      "containerId": "folder_recommendations",
+      "sortNum": 60000,
+      "name": "Get Foods",
+      "method": "GET",
+      "url": "{{BASE_URL}}/api/recommendations/foods"
+    },
+    {
+      "containerId": "folder_recommendations",
+      "sortNum": 61000,
+      "name": "Get Exercises",
+      "method": "GET",
+      "url": "{{BASE_URL}}/api/recommendations/exercises"
+    },
+    {
+      "containerId": "folder_recommendations",
+      "sortNum": 62000,
+      "name": "Get Yoga",
+      "method": "GET",
+      "url": "{{BASE_URL}}/api/recommendations/yoga"
+    },
+    {
+      "containerId": "folder_recommendations",
+      "sortNum": 63000,
+      "name": "Generate Personalized Plan",
+      "method": "POST",
+      "url": "{{BASE_URL}}/api/recommendations/plan",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Authorization", "value": "Bearer {{TOKEN}}" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"age\": 21,\n  \"gender\": \"men\",\n  \"height\": 175,\n  \"weight\": 68,\n  \"activityLevel\": \"moderately_active\",\n  \"goal\": \"general_wellness\"\n}"
+      }
+    },
+    {
+      "containerId": "folder_upload",
+      "sortNum": 70000,
+      "name": "Upload Avatar",
+      "method": "POST",
+      "url": "{{BASE_URL}}/api/upload",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{TOKEN}}" }]
+    }
+  ]
+}
