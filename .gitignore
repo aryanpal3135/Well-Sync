@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+*/node_modules/
+*/*/node_modules/
+
+# Environment variables (never commit real secrets)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Uploaded files (keep directory via .gitkeep)
+uploads/*
+!uploads/.gitkeep
+CE1/backend/uploads/*
+!CE1/backend/uploads/.gitkeep
+CE2/backend/uploads/*
+!CE2/backend/uploads/.gitkeep
+
+# Build outputs
+dist/
+FE/dist/
+build/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+.vscode/
