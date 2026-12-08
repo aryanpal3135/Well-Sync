@@ -1,20 +1,58 @@
 # 🎓 WellSync Viva Preparation & Code Defense Guide
-### Subject: Back End Engineering (Course Code: 24CAI0303)
+### Subject: Back End Engineering (Course Code: 24CAI0303) & React Frontend Evaluation
 ### Department of Computer Science & Engineering (AI & ML) – Chitkara University
 
-This guide is specifically designed to prepare you for your **Assessment 2 Project Viva & Evaluation**. It covers the theoretical concepts taught in class (Lectures 25–48) and explains exactly how they are implemented in the **WellSync** codebase.
+This guide prepares you for your **WellSync Continuous Evaluation & Viva Defense**. It covers the three-folder repository layout, MVC backend architecture, Node/Express/MongoDB internals, React 19 frontend concepts, and the end-to-end request flow.
 
 ---
 
-## 🏛️ 1. Architecture of WellSync Backend
+## 📁 0. Three-Folder Repository Structure
+
+The repository is divided into three top-level folders at the root:
+1. **`CE1/`**: Self-contained Continuous Evaluation 1 submission containing the original HTML/CSS/vanilla JS frontend (`CE1/frontend/`) and its working backend copy (`CE1/backend/`) on port `5000`.
+2. **`CE2/`**: Continuous Evaluation 2 submission containing the **MVC-structured backend** (`CE2/backend/`), API testing collections (`CE2/postman/`, `CE2/thunder-client/`), and documentation (`CE2/docs/`).
+3. **`FE/`**: Modern **React 19 + Vite** Single Page Application (`FE/src/`, `FE/public/data/`) running on port `5173` and communicating with `CE2/backend` on port `5000`.
+
+---
+
+## 🏛️ 1. Architecture of WellSync Backend (MVC in `CE2/backend/`)
 
 ### Q1: What architectural pattern does your backend follow?
 **Answer:**
 WellSync strictly follows the **MVC (Model-View-Controller)** architectural pattern:
-- **Models (`backend/models/`)**: Represent the data schemas and business rules using **Mongoose ODM** (`User.js`, `Profile.js`, `HealthLog.js`, `CycleLog.js`, `Recommendation.js`).
-- **Controllers (`backend/controllers/`)**: Contain the core business logic, query the database, handle errors, and return JSON view responses (`authController.js`, `profileController.js`, `logController.js`, `cycleController.js`, etc.).
-- **Views**: In a modern REST API architecture, the Controllers return structured JSON views (`{ success: true, data: ... }`), which are rendered by our client frontend (HTML/CSS/JS) or Postman. Additionally, Express serves the static frontend pages.
-- **Routes (`backend/routes/`)**: Map incoming HTTP verbs (`GET`, `POST`, `PUT`, `DELETE`) and URIs to specific controller methods.
+- **Models (`CE2/backend/models/`)**: Represent the data schemas and Mongoose validation/hooks (`User.js`, `Profile.js`, `HealthLog.js`, `CycleLog.js`, `Recommendation.js`).
+- **Controllers (`CE2/backend/controllers/`)**: Contain all request/response and business logic, database queries, error forwarding (`next(error)`), and JSON responses (`authController.js`, `profileController.js`, `logController.js`, `cycleController.js`, `recommendationController.js`, `uploadController.js`).
+- **Views**: In a REST API, Controllers return structured JSON views (`{ success: true, data: ... }`), which are rendered by the React UI in `FE/`.
+- **Routes (`CE2/backend/routes/`)**: Map HTTP verbs (`GET`, `POST`, `PUT`, `DELETE`) and resource paths to controller functions with zero inline business logic (`authRoutes.js`, `profileRoutes.js`, `logRoutes.js`, `cycleRoutes.js`, `recommendationRoutes.js`, `uploadRoutes.js`).
+- **Middleware (`CE2/backend/middleware/`)**: Handles cross-cutting concerns: JWT verification (`authMiddleware.js`), centralized error formatting (`errorMiddleware.js`), and Multer file uploads (`uploadMiddleware.js`).
+
+---
+
+## ⚛️ 1B. React Frontend Architecture (`FE/`) & Request Flow
+
+### Q1B: Which React concepts are used in `FE/`?
+**Answer:**
+The React frontend (`FE/`) is built with **Vite + React 19**, **`react-router-dom`**, and **`axios`**, strictly using foundational React concepts:
+- **Functional Components & JSX**: All pages (`Home`, `Login`, `Signup`, `Dashboard`, `Profile`, `Progress`, `Menstrual`, `Recommendations`) and reusable components (`Navbar`, `Footer`, `ProtectedRoute`, `ProfileCard`, `LogForm`, `RecommendationCard`, `WellnessScoreCard`, `ProgressBars`) are functional components returning JSX.
+- **Props & Callback Props**: Parent pages pass data down via props (e.g., `<ProfileCard profile={p} onEdit={handleEditProfile} onDelete={handleDeleteProfile} />` and `<LogForm onSubmitLog={handleAddLog} />`) and child components invoke callback props to send events up.
+- **`useState()`**: Manages controlled form inputs (`value` + `onChange`), inline validation errors, loading flags, API error messages, active tabs, and fetched lists.
+- **`useEffect()`**: Runs side effects such as redirecting unauthenticated users and executing `async/await` Axios API calls inside `try/catch/finally` blocks on mount or dependency changes.
+- **Conditional Rendering**: Every data page renders three explicit UI states (`loading`, `error`, and data) plus empty-list messages using `&&` and ternary operators.
+- **Lists & Keys (`map()`)**: Renders profiles, daily health logs, foods, exercises, yoga poses, lifestyle tips, cycle phases, and 7-day CSS bars using `.map()` with unique `key` props (e.g., `key={profile._id}`, `key={food.id}`).
+- **Controlled Forms & Validation**: Login, Signup, Profile, Daily Log, and Cycle forms prevent default submission (`event.preventDefault()`), validate fields before sending API requests, and show inline errors.
+- **React Router (`react-router-dom`)**: Uses `BrowserRouter` in `main.jsx`, `Routes` and `Route` in `App.jsx`, `Link` and `NavLink` (with `isActive`) in navigation, and `useNavigate()` for programmatic redirects and `ProtectedRoute` guarding.
+- **Context API (`createContext` & `useContext`)**: `AuthContext.jsx` creates `AuthContext` and `AuthProvider`, storing the JWT token (`wellsync_jwt_token`), user object, and active profile in `localStorage` and sharing them globally without prop drilling.
+- **Axios Instance**: `FE/src/api/api.js` creates one Axios instance (`baseURL: "http://localhost:5000/api"`) and attaches `Authorization: Bearer <token>` from `AuthContext` to protected requests.
+
+### Q1C: Trace the full request flow from React to Express to MongoDB.
+**Answer:**
+1. **User Action in React (`FE/`)**: A user submits a form (e.g., `LogForm`) or opens a protected page (`Dashboard`, `Progress`).
+2. **Context & Axios Request**: The page reads `token` from `useContext(AuthContext)` and calls `api.post("/logs", payload, { headers: { Authorization: "Bearer " + token } })` inside `try/catch/finally`.
+3. **Express Entry & Middleware (`CE2/backend/server.js`)**: Express matches `/api/logs`, applies `cors()` and `express.json()`, and delegates to `logRoutes.js`.
+4. **Auth Middleware (`authMiddleware.js`)**: `protect` extracts the Bearer JWT, verifies it with `jwt.verify(token, process.env.JWT_SECRET)`, loads `req.user` from MongoDB, and calls `next()`.
+5. **Controller (`logController.js`)**: `createLog` validates `req.body` and calls the Mongoose `HealthLog` model (`HealthLog.findOne` / `HealthLog.create`).
+6. **MongoDB Atlas (`models/HealthLog.js`)**: Mongoose validates schema constraints and persists the BSON document in MongoDB Atlas.
+7. **JSON Response → React State**: The controller sends `res.status(201).json({ success: true, data: ... })`. Axios resolves `response.data`, React updates state via `setLogs(...)`, and React re-renders the UI (updating the logs list, Wellness Score, and plain HTML/CSS progress bars).
 
 ---
 
