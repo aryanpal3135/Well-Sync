@@ -96,11 +96,9 @@ function Dashboard() {
   const today = new Date().toISOString().split("T")[0];
   const todayLogs = logs.filter((l) => l.date === today);
   const todayWater = todayLogs.reduce((s, l) => s + (l.waterIntake || 0), 0);
-  const todaySleepEntries = todayLogs.filter((l) => (l.sleepHours || 0) > 0);
-  const todaySleep =
-    todaySleepEntries.length > 0
-      ? todaySleepEntries[todaySleepEntries.length - 1].sleepHours
-      : 0;
+  const todaySleep = parseFloat(
+    todayLogs.reduce((s, l) => s + (l.sleepHours || 0), 0).toFixed(1)
+  );
 
   function handleProfileSwitch(event) {
     const chosen = profilesList.find((p) => p._id === event.target.value);

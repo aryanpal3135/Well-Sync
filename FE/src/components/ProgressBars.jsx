@@ -22,11 +22,9 @@ function ProgressBars({ logs, profile, hydrationTarget, sleepTarget }) {
   const dailyData = days.map((day) => {
     const dayLogs = (logs || []).filter((l) => l.date === day);
     const water = dayLogs.reduce((s, l) => s + (l.waterIntake || 0), 0);
-    const sleepEntries = dayLogs.filter((l) => (l.sleepHours || 0) > 0);
-    const sleep =
-      sleepEntries.length > 0
-        ? sleepEntries[sleepEntries.length - 1].sleepHours
-        : 0;
+    const sleep = parseFloat(
+      dayLogs.reduce((s, l) => s + (l.sleepHours || 0), 0).toFixed(1)
+    );
     const exerciseSessions = dayLogs.filter(
       (l) =>
         l.activityType === "exercise" ||

@@ -143,12 +143,17 @@ function Progress() {
       (!l.activityType && (l.workoutMinutes || 0) > 0) ||
       (l.activityType === "daily" && (l.workoutMinutes || 0) > 0)
   ).length;
-  const sleepEntries7d = weekLogs.filter((l) => (l.sleepHours || 0) > 0);
+  const sleepByDay = {};
+  weekLogs.forEach((l) => {
+    if ((l.sleepHours || 0) > 0) {
+      sleepByDay[l.date] = (sleepByDay[l.date] || 0) + l.sleepHours;
+    }
+  });
+  const sleepDayTotals = Object.values(sleepByDay);
   const avgSleep =
-    sleepEntries7d.length > 0
+    sleepDayTotals.length > 0
       ? (
-          sleepEntries7d.reduce((s, l) => s + l.sleepHours, 0) /
-          sleepEntries7d.length
+          sleepDayTotals.reduce((s, v) => s + v, 0) / sleepDayTotals.length
         ).toFixed(1)
       : "—";
   const yogaSessions = weekLogs.filter((l) => l.activityType === "yoga").length;

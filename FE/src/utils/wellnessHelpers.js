@@ -296,10 +296,19 @@ export function calculateWellnessScoreFromBackendLogs(profile, backendLogs) {
   const hydrationScore = Math.min(100, (todayWater / hydrationTarget) * 100);
 
   const sleepTarget = getSleepRecommendation(profile.age).min;
-  const sleepEntries = (backendLogs || []).filter((l) => (l.sleepHours || 0) > 0).slice(-3);
+  const sleepByDay = {};
+  (backendLogs || []).forEach((l) => {
+    if ((l.sleepHours || 0) > 0) {
+      sleepByDay[l.date] = (sleepByDay[l.date] || 0) + l.sleepHours;
+    }
+  });
+  const recentSleepDays = Object.keys(sleepByDay)
+    .sort()
+    .slice(-3)
+    .map((d) => sleepByDay[d]);
   const avgSleep =
-    sleepEntries.length > 0
-      ? sleepEntries.reduce((s, l) => s + l.sleepHours, 0) / sleepEntries.length
+    recentSleepDays.length > 0
+      ? recentSleepDays.reduce((s, v) => s + v, 0) / recentSleepDays.length
       : 0;
   const sleepScore = Math.min(100, (avgSleep / sleepTarget) * 100);
 

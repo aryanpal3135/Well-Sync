@@ -178,9 +178,11 @@ const getLogStats = async (req, res, next) => {
       { water: 0, sleep: 0, workout: 0, calories: 0 }
     );
 
-    const sleepEntries = logs.filter((l) => (l.sleepHours || 0) > 0);
-    const avgSleep = sleepEntries.length > 0
-      ? parseFloat((sleepEntries.reduce((s, l) => s + l.sleepHours, 0) / sleepEntries.length).toFixed(1))
+    const sleepDays = new Set(
+      logs.filter((l) => (l.sleepHours || 0) > 0).map((l) => l.date)
+    ).size;
+    const avgSleep = sleepDays > 0
+      ? parseFloat((totals.sleep / sleepDays).toFixed(1))
       : 0;
 
     const averages = totalDays > 0 ? {
