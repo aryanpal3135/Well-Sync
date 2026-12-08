@@ -26,7 +26,7 @@ WellSync/
 - `CE2/backend/` — Express + Mongoose REST API structured strictly using the **MVC (Model-View-Controller)** pattern (`config/`, `models/`, `controllers/`, `routes/`, `middleware/`, `uploads/`).
 - `CE2/postman/` — Postman collection (`WellSync.postman_collection.json`) using `{{BASE_URL}}` and `{{TOKEN}}` variables.
 - `CE2/thunder-client/` — Thunder Client collection (`thunder-collection_WellSync.json`) using `{{BASE_URL}}` and `{{TOKEN}}`.
-- `CE2/docs/` — `DEPLOYMENT_GUIDE.md` and `VIVA_PREPARATION.md`.
+- `CE2/docs/` — `DEPLOYMENT_GUIDE.md`.
 - See [CE2/README.md](CE2/README.md) for details.
 
 ### 3. `FE/` — React 19 + Vite Frontend

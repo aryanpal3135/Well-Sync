@@ -11,7 +11,7 @@ Continuous Evaluation 2 (CE2) contains the Node.js + Express + MongoDB backend o
   - `routes/` — Express routers mapping endpoints to controllers
   - `middleware/` — JWT protection (`authMiddleware`), centralized error handling (`errorMiddleware`), and Multer uploads (`uploadMiddleware`)
   - `uploads/` — Upload directory tracked via `.gitkeep`
-- `docs/` — `DEPLOYMENT_GUIDE.md` and `VIVA_PREPARATION.md`
+- `docs/` — `DEPLOYMENT_GUIDE.md`
 - `postman/` — `WellSync.postman_collection.json` (uses `{{BASE_URL}}` and `{{TOKEN}}`)
 - `thunder-client/` — `thunder-collection_WellSync.json` (uses `{{BASE_URL}}` and `{{TOKEN}}`)
 
