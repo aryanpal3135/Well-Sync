@@ -7,7 +7,7 @@ function getInitialUser() {
   try {
     const raw = localStorage.getItem("wellsync_current_user");
     return raw ? JSON.parse(raw) : null;
-  } catch (err) {
+  } catch {
     return null;
   }
 }
