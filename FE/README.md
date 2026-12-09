@@ -29,3 +29,8 @@ The React 19 + Vite Single Page Application (SPA) frontend for WellSync, communi
    npm run dev
    ```
 4. Open `http://localhost:5173` in your browser.
+5. Verify lint and production build:
+   ```bash
+   npm run lint
+   npm run build
+   ```
