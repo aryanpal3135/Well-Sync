@@ -36,15 +36,6 @@ WellSync/
 
 ---
 
-## 🚀 How to Run Each Folder & Ports
-
-| Component | Folder | Port | Command |
-|---|---|---|---|
-| **CE1 Full-Stack** | `CE1/backend` | `5000` | `npm install` then `npm start` (open `http://localhost:5000`) |
-| **CE2 Backend API** | `CE2/backend` | `5000` | `npm install` then `npm start` (API at `http://localhost:5000/api`) |
-| **FE React App** | `FE` | `5173` | `npm install` then `npm run dev` (open `http://localhost:5173`) |
-
-> **Note:** Both `CE1/backend` and `CE2/backend` default to port `5000`. Run only one backend at a time on port `5000` (when running `FE`, start `CE2/backend` on port `5000` and `FE` on port `5173`).
 
 ### Environment Configuration (`.env`)
 Copy `.env.example` to `.env` inside `CE1/backend/` or `CE2/backend/` and configure your credentials locally (never commit `.env`):
