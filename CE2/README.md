@@ -40,3 +40,13 @@ Continuous Evaluation 2 (CE2) contains the Node.js + Express + MongoDB backend o
    ```bash
    npm test
    ```
+
+## API Endpoints Overview
+
+- `GET /api/health` — Server and MongoDB status check
+- `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `PUT /api/auth/profile` — JWT authentication & account profile
+- `GET/POST/PUT/DELETE /api/profiles` — Family wellness profile CRUD
+- `GET/POST/DELETE /api/logs`, `GET /api/logs/stats` — Daily activity, water, and sleep logs
+- `GET/POST/DELETE /api/cycle` — Menstrual cycle wellness logs
+- `GET /api/recommendations/{foods,exercises,yoga}`, `POST /api/recommendations/plan` — Personalized wellness recommendations
+- `POST /api/upload` — Profile image upload (Multer)
